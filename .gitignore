@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Generated artifacts (rebuildable from data/codebase via the pipeline)
+models/
+faiss_index/
+data/extracted_functions.json
+
+# OS
+.DS_Store
