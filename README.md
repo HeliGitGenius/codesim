@@ -1,9 +1,23 @@
-# ⌘ CodeSim — Semantic Code Search Engine
+# CodeSim: semantic code search
 
-Search a codebase in plain English. Type *"find license plate detection code"*
-and CodeSim returns the most semantically relevant functions — ranked by
-similarity, with file, line, and score. This is the same family of technology
-behind GitHub Copilot's code understanding and semantic navigation.
+Search a Python codebase in plain English. Ask for "break a document into overlapping pieces" and CodeSim finds `chunk_pdf()`, even though the words don't match. Results are ranked by similarity, with the file, line and score.
+
+![CodeSim finding chunk_pdf() from a plain-English question](docs/screenshot.png)
+
+## Results
+
+I compared three embedding models on 1,000 functions from the CodeSearchNet Python test set. Each question is a function's description, and the model has to find the right function among all 1,000.
+
+| Model | Right function first (recall@1) | In the top 5 (recall@5) |
+|---|---|---|
+| CodeBERT | 0.8% | 2.1% |
+| all-MiniLM-L6-v2 | 78.2% | 91.9% |
+| **st-codesearch-distilroberta-base** | **85.3%** | **95.0%** |
+
+- With only the first line of the description, closer to a real search, the best model gets 74.0% and 89.9%.
+- On four libraries released after CodeSearchNet, it drops to 62.8% and 84.9%, so expect lower numbers on your own code.
+
+The full comparison, including a check for answer leakage, is in [`codesearch_evaluation.ipynb`](codesearch_evaluation.ipynb).
 
 ## How it works
 
@@ -44,6 +58,7 @@ codesim/
 │   └── app.py       # Streamlit UI
 ├── models/          # cached embeddings.npy + metadata.json (auto)
 ├── faiss_index/     # codesim.index + id_to_metadata.json (auto)
+├── codesearch_evaluation.ipynb  # model comparison
 ├── requirements.txt
 └── README.md
 ```
@@ -82,10 +97,7 @@ python src/search.py "find the function that decodes license plates"
 
 ## Choosing the model
 
-The default is CodeBERT (the GitHub Copilot / Code|AI lineage). **Be aware:**
-CodeBERT was trained with masked language modeling, not a retrieval objective,
-so raw mean-pooled embeddings give only *decent* natural-language→code matching.
-For stronger retrieval, swap the model with no other code changes:
+The default is CodeBERT. It wasn't trained for search, and it scored lowest in the test above, so switch to the code search model for real use. No code changes are needed:
 
 ```bash
 export CODESIM_MODEL=flax-sentence-embeddings/st-codesearch-distilroberta-base

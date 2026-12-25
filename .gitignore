@@ -11,3 +11,7 @@ data/extracted_functions.json
 
 # OS
 .DS_Store
+
+# Repositories you index locally
+data/codebase/*
+!data/codebase/.gitkeep
